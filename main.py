@@ -8,6 +8,8 @@ def start_game():
 
     game_view = GameView()
 
+    game_view.setup()
+
     game_window.show_view(game_view)
     arcade.run()
 
