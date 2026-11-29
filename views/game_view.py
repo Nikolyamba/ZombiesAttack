@@ -1,4 +1,5 @@
 import arcade
+from entities.player_entity import PlayerEntity
 
 
 class GameView(arcade.View):
@@ -14,6 +15,9 @@ class GameView(arcade.View):
 
         # Устанавливаем цвет фона игрового экрана
         self.background_color = arcade.color.AERO_BLUE
+        self.sprite_list = arcade.SpriteList()
+
+        self.player = PlayerEntity()
 
         # Если в игре используются списки спрайтов,
         # их можно создать здесь и изначально присвоить None
@@ -27,6 +31,11 @@ class GameView(arcade.View):
         """
         pass
 
+    def setup(self):
+        """ Настройка игры и инициализация переменных. """
+
+        self.sprite_list.append(self.player)
+
     def on_draw(self):
         """
         Отвечает за отрисовку игрового экрана.
@@ -38,6 +47,8 @@ class GameView(arcade.View):
         # Это удаляет изображение предыдущего кадра
         # и заполняет экран установленным цветом фона.
         self.clear()
+
+        self.sprite_list.draw()
 
         # Здесь вызывается отрисовка всех списков спрайтов,
         # которые должны отображаться на экране.
@@ -52,7 +63,7 @@ class GameView(arcade.View):
 
         delta_time — время, прошедшее с момента предыдущего обновления.
         """
-        pass
+        self.player.update(delta_time)
 
     def on_key_press(self, key, key_modifiers):
         """
@@ -62,6 +73,12 @@ class GameView(arcade.View):
         key_modifiers — дополнительные клавиши-модификаторы
         (Shift, Ctrl, Alt и другие).
         """
+        if key == arcade.key.D:
+            self.player.change_x = self.player.movement_speed
+
+        if key == arcade.key.A:
+            self.player.change_x = -self.player.movement_speed
+
         pass
 
     def on_key_release(self, key, key_modifiers):
@@ -72,7 +89,8 @@ class GameView(arcade.View):
         key — код отпущенной клавиши.
         key_modifiers — дополнительные клавиши-модификаторы.
         """
-        pass
+        if key in (arcade.key.A, arcade.key.D):
+            self.player.change_x = 0.0
 
     def on_mouse_motion(self, x, y, delta_x, delta_y):
         """
