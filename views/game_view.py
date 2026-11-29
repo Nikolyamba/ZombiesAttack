@@ -63,7 +63,7 @@ class GameView(arcade.View):
 
         delta_time — время, прошедшее с момента предыдущего обновления.
         """
-        self.player.update(delta_time)
+        self.sprite_list.update(delta_time)
 
     def on_key_press(self, key, key_modifiers):
         """
