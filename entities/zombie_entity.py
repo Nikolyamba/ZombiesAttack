@@ -1,12 +1,23 @@
+from __future__ import annotations
+import random
 import arcade
 
 
+
 class ZombieEntity(arcade.Sprite):
-    def __init__(self):
+    def __init__(self, center_x: float, center_y: float):
         super().__init__(
-            center_x = 400.0,
-            center_y= 100.0,
+            center_x = center_x,
+            center_y= center_y,
             path_or_texture="assets/zombie/zombie.png"
         )
 
         self.movement_speed = 7.5
+
+    @staticmethod
+    def zombie_spawn() -> ZombieEntity:
+        center_x = random.uniform(-500.0, 500.0)
+        center_y = random.uniform(-500.0, 500.0)
+        zombie_entity = ZombieEntity(center_x, center_y)
+
+        return zombie_entity

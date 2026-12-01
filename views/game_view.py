@@ -19,7 +19,8 @@ class GameView(arcade.View):
         self.sprite_list = arcade.SpriteList()
 
         self.player = PlayerEntity()
-        self.zombie = ZombieEntity()
+
+        self.zombie_spawn_timer = 0.0
 
         # Если в игре используются списки спрайтов,
         # их можно создать здесь и изначально присвоить None
@@ -37,7 +38,6 @@ class GameView(arcade.View):
         """ Настройка игры и инициализация переменных. """
 
         self.sprite_list.append(self.player)
-        self.sprite_list.append(self.zombie)
 
     def on_draw(self):
         """
@@ -52,7 +52,6 @@ class GameView(arcade.View):
         self.clear()
 
         self.sprite_list.draw()
-
         # Здесь вызывается отрисовка всех списков спрайтов,
         # которые должны отображаться на экране.
 
@@ -67,6 +66,12 @@ class GameView(arcade.View):
         delta_time — время, прошедшее с момента предыдущего обновления.
         """
         self.sprite_list.update(delta_time)
+        self.zombie_spawn_timer += delta_time
+
+        if self.zombie_spawn_timer >= 10.0:
+            zombie_entity = ZombieEntity.zombie_spawn()
+            self.sprite_list.append(zombie_entity)
+            self.zombie_spawn_timer = 0.0
 
     def on_key_press(self, key, key_modifiers):
         """
