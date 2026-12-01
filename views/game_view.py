@@ -1,5 +1,6 @@
 import arcade
 from entities.player_entity import PlayerEntity
+from entities.zombie_entity import ZombieEntity
 
 
 class GameView(arcade.View):
@@ -18,6 +19,7 @@ class GameView(arcade.View):
         self.sprite_list = arcade.SpriteList()
 
         self.player = PlayerEntity()
+        self.zombie = ZombieEntity()
 
         # Если в игре используются списки спрайтов,
         # их можно создать здесь и изначально присвоить None
@@ -35,6 +37,7 @@ class GameView(arcade.View):
         """ Настройка игры и инициализация переменных. """
 
         self.sprite_list.append(self.player)
+        self.sprite_list.append(self.zombie)
 
     def on_draw(self):
         """
