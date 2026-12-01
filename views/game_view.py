@@ -21,6 +21,7 @@ class GameView(arcade.View):
         self.player = PlayerEntity()
 
         self.zombie_spawn_timer = 0.0
+        self.zombie_list: list[ZombieEntity] = []
 
         # Если в игре используются списки спрайтов,
         # их можно создать здесь и изначально присвоить None
@@ -66,11 +67,16 @@ class GameView(arcade.View):
         delta_time — время, прошедшее с момента предыдущего обновления.
         """
         self.sprite_list.update(delta_time)
+
         self.zombie_spawn_timer += delta_time
+
+        for zombie in self.zombie_list:
+            zombie.move_zombie_toward_player(self.player.center_x)
 
         if self.zombie_spawn_timer >= 10.0:
             zombie_entity = ZombieEntity.zombie_spawn()
             self.sprite_list.append(zombie_entity)
+            self.zombie_list.append(zombie_entity)
             self.zombie_spawn_timer = 0.0
 
     def on_key_press(self, key, key_modifiers):

@@ -21,3 +21,9 @@ class ZombieEntity(arcade.Sprite):
         zombie_entity = ZombieEntity(center_x, center_y)
 
         return zombie_entity
+
+    def move_zombie_toward_player(self, x_player_position: float) -> None:
+        if x_player_position > self.center_x:
+            self.change_x = self.movement_speed
+        elif x_player_position < self.center_x:
+            self.change_x = -self.movement_speed
