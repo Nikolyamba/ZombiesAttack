@@ -1,7 +1,7 @@
 from __future__ import annotations
 import random
 import arcade
-
+from entities.player_entity import PlayerEntity
 
 
 class ZombieEntity(arcade.Sprite):
@@ -13,6 +13,12 @@ class ZombieEntity(arcade.Sprite):
         )
 
         self.movement_speed = 7.5
+        self.hp = 50
+
+        self.attack = 10
+        self.cooldown_attack = 5.0
+        self.attack_timer = 0.0
+        self.has_attacked = False
 
     @staticmethod
     def zombie_spawn() -> ZombieEntity:
@@ -22,8 +28,18 @@ class ZombieEntity(arcade.Sprite):
 
         return zombie_entity
 
-    def move_zombie_toward_player(self, x_player_position: float) -> None:
-        if x_player_position > self.center_x:
+    def zombie_attack_player(self, player: PlayerEntity, delta_time: float):
+        self.change_x = 0.0
+
+        if not self.has_attacked or self.attack_timer >= self.cooldown_attack:
+            self.attack_timer = 0.0
+            player.hp -= self.attack
+            self.has_attacked = True
+        else:
+            self.attack_timer += delta_time
+
+    def move_zombie_toward_player(self, player: PlayerEntity) -> None:
+        if player.center_x > self.center_x:
             self.change_x = self.movement_speed
-        elif x_player_position < self.center_x:
+        elif player.center_x < self.center_x:
             self.change_x = -self.movement_speed

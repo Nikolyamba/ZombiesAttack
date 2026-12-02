@@ -71,7 +71,10 @@ class GameView(arcade.View):
         self.zombie_spawn_timer += delta_time
 
         for zombie in self.zombie_list:
-            zombie.move_zombie_toward_player(self.player.center_x)
+            if arcade.check_for_collision(zombie, self.player):
+                zombie.zombie_attack_player(self.player, delta_time)
+            else:
+                zombie.move_zombie_toward_player(self.player)
 
         if self.zombie_spawn_timer >= 10.0:
             zombie_entity = ZombieEntity.zombie_spawn()
