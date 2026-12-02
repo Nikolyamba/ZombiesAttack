@@ -28,7 +28,7 @@ class ZombieEntity(arcade.Sprite):
 
         return zombie_entity
 
-    def zombie_attack_player(self, player: PlayerEntity, delta_time: float):
+    def zombie_attack_player(self, player: PlayerEntity, delta_time: float) -> None:
         self.change_x = 0.0
 
         if not self.has_attacked or self.attack_timer >= self.cooldown_attack:
@@ -43,3 +43,5 @@ class ZombieEntity(arcade.Sprite):
             self.change_x = self.movement_speed
         elif player.center_x < self.center_x:
             self.change_x = -self.movement_speed
+        else:
+            self.change_x = 0.0
