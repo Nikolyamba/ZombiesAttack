@@ -10,3 +10,4 @@ class PlayerEntity(arcade.Sprite):
         )
 
         self.movement_speed = 15
+        self.hp = 100
