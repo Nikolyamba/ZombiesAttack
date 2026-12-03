@@ -73,19 +73,22 @@ class GameView(arcade.View):
 
         self.zombie_spawn_timer += delta_time
 
-        # for bullet in self.bullet_list:
-        #     for zombie in self.zombie_list:
-        #         if arcade.check_for_collision(zombie, bullet):
-        #             zombie.zombie_lose_hp(bullet.damage)
-        #             if zombie.hp <= 0.0:
-        #                 self.zombie_list.remove(zombie)
-        #                 self.sprite_list.remove(zombie)
-        #             self.sprite_list.remove(bullet)
-        #             self.bullet_list.remove(bullet)
-        #             # TODO: ПРОБЛЕМА С УДАЛЕНИЕМ ВО ВРЕМЯ ЦИКЛА
+        for bullet in self.bullet_list.copy():
+            for zombie in self.zombie_list.copy():
+                if arcade.check_for_collision(zombie, bullet):
+                    zombie.zombie_lose_hp(bullet.damage)
+                    if zombie.hp <= 0.0:
+                        self.zombie_list.remove(zombie)
+                        self.sprite_list.remove(zombie)
+                    self.sprite_list.remove(bullet)
+                    self.bullet_list.remove(bullet)
+                    break
 
-        for bullet in self.bullet_list:
+        for bullet in self.bullet_list.copy():
             bullet.moving_to_direction()
+            if bullet.is_bullet_lifetime_expired(delta_time):
+                self.bullet_list.remove(bullet)
+                self.sprite_list.remove(bullet)
 
         for zombie in self.zombie_list:
             if arcade.check_for_collision(zombie, self.player):
