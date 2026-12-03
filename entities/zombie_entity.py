@@ -13,7 +13,7 @@ class ZombieEntity(arcade.Sprite):
         )
 
         self.movement_speed = 7.5
-        self.hp = 50
+        self.hp = 50.0
 
         self.attack = 10
         self.cooldown_attack = 5.0
@@ -23,7 +23,7 @@ class ZombieEntity(arcade.Sprite):
     @staticmethod
     def zombie_spawn() -> ZombieEntity:
         center_x = random.uniform(-500.0, 500.0)
-        center_y = random.uniform(-500.0, 500.0)
+        center_y = 500.0
         zombie_entity = ZombieEntity(center_x, center_y)
 
         return zombie_entity
@@ -37,6 +37,9 @@ class ZombieEntity(arcade.Sprite):
             self.has_attacked = True
         else:
             self.attack_timer += delta_time
+
+    def zombie_lose_hp(self, damage: float) -> None:
+        self.hp -= damage
 
     def move_zombie_toward_player(self, player: PlayerEntity) -> None:
         if player.center_x > self.center_x:
