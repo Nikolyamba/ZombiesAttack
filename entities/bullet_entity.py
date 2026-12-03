@@ -12,8 +12,17 @@ class BulletEntity(arcade.Sprite):
         self.damage = 5.0
         self.direction = direction
 
-    def moving_to_direction(self):
+        self.bullet_lifetime_timer = 0.0
+
+    def moving_to_direction(self) -> None:
         if self.direction == 1:
             self.change_x = self.movement_speed
         elif self.direction == -1:
             self.change_x = -self.movement_speed
+
+    def is_bullet_lifetime_expired(self, delta_time: float) -> bool:
+        self.bullet_lifetime_timer += delta_time
+        if self.bullet_lifetime_timer >= 4.0:
+            return True
+        else:
+            return False
