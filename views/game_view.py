@@ -1,4 +1,6 @@
 import arcade
+
+from entities.bullet_entity import BulletEntity
 from entities.player_entity import PlayerEntity
 from entities.zombie_entity import ZombieEntity
 
@@ -22,6 +24,7 @@ class GameView(arcade.View):
 
         self.zombie_spawn_timer = 0.0
         self.zombie_list: list[ZombieEntity] = []
+        self.bullet_list: list[BulletEntity] = []
 
         # Если в игре используются списки спрайтов,
         # их можно создать здесь и изначально присвоить None
@@ -70,6 +73,20 @@ class GameView(arcade.View):
 
         self.zombie_spawn_timer += delta_time
 
+        # for bullet in self.bullet_list:
+        #     for zombie in self.zombie_list:
+        #         if arcade.check_for_collision(zombie, bullet):
+        #             zombie.zombie_lose_hp(bullet.damage)
+        #             if zombie.hp <= 0.0:
+        #                 self.zombie_list.remove(zombie)
+        #                 self.sprite_list.remove(zombie)
+        #             self.sprite_list.remove(bullet)
+        #             self.bullet_list.remove(bullet)
+        #             # TODO: ПРОБЛЕМА С УДАЛЕНИЕМ ВО ВРЕМЯ ЦИКЛА
+
+        for bullet in self.bullet_list:
+            bullet.moving_to_direction()
+
         for zombie in self.zombie_list:
             if arcade.check_for_collision(zombie, self.player):
                 zombie.zombie_attack_player(self.player, delta_time)
@@ -92,9 +109,17 @@ class GameView(arcade.View):
         """
         if key == arcade.key.D:
             self.player.change_x = self.player.movement_speed
+            self.player.direction = 1
 
         if key == arcade.key.A:
             self.player.change_x = -self.player.movement_speed
+            self.player.direction = -1
+
+        if key == arcade.key.SPACE:
+            bullet = BulletEntity(self.player.center_x + 10, self.player.center_y, self.player.direction)
+            self.sprite_list.append(bullet)
+            self.bullet_list.append(bullet)
+
 
         pass
 
