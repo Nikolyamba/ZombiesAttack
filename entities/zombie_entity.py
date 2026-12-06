@@ -16,13 +16,13 @@ class ZombieEntity(arcade.Sprite):
         self.hp = 50.0
 
         self.attack = 10
-        self.cooldown_attack = 5.0
+        self.cooldown_attack = 3.0
         self.attack_timer = 0.0
         self.has_attacked = False
 
     @staticmethod
     def zombie_spawn() -> ZombieEntity:
-        center_x = random.uniform(-500.0, 500.0)
+        center_x = random.uniform(0.0, 5000.0)
         center_y = 192.0
         zombie_entity = ZombieEntity(center_x, center_y)
 

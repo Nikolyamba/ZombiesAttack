@@ -1,6 +1,6 @@
 import math
 import arcade
-
+from arcade import XYWH
 from entities.bullet_entity import BulletEntity
 from entities.player_entity import PlayerEntity
 from entities.zombie_entity import ZombieEntity
@@ -23,10 +23,15 @@ class GameView(arcade.View):
         self.game_view_height = 1080
 
         self.camera = arcade.Camera2D()
+        self.gui_camera = arcade.Camera2D()
 
         self.sprite_list = arcade.SpriteList()
 
         self.player = PlayerEntity()
+
+        # hud
+        self.hud_player_hp = None
+        self.hud_zombie_values = None
 
         self.zombie_spawn_timer = 0.0
         self.zombie_list: list[ZombieEntity] = []
@@ -61,6 +66,11 @@ class GameView(arcade.View):
 
         self.sprite_list.append(self.player)
 
+        self.hud_player_hp = arcade.load_texture(file_path="assets/hud/heart.png")
+        self.hud_zombie_values = arcade.load_texture(file_path="assets/hud/zombie_head.png")
+
+        arcade.resources.load_kenney_fonts()
+
     def on_draw(self):
         """
         Отвечает за отрисовку игрового экрана.
@@ -73,10 +83,32 @@ class GameView(arcade.View):
         # и заполняет экран установленным цветом фона.
         self.clear()
 
-        self.sprite_list.draw()
         # Здесь вызывается отрисовка всех списков спрайтов,
         # которые должны отображаться на экране.
         self.camera.use()
+
+        self.sprite_list.draw()
+
+        self.gui_camera.use()
+
+        arcade.draw_texture_rect(self.hud_player_hp, XYWH(50, 1000, self.hud_player_hp.width, self.hud_player_hp.height))
+        arcade.draw_text(
+            text=str(self.player.hp),
+            x=120,
+            y=1000,
+            color=arcade.color.BLACK,
+            font_size=32,
+            font_name="Kenney Pixel"
+        )
+        arcade.draw_texture_rect(self.hud_zombie_values, XYWH(50, 900, self.hud_zombie_values.width, self.hud_zombie_values.height))
+        arcade.draw_text(
+            text=str(len(self.zombie_list)),
+            x=120,
+            y=900,
+            color=arcade.color.BLACK,
+            font_size=32,
+            font_name="Kenney Pixel"
+        )
 
     def on_update(self, delta_time):
         """
