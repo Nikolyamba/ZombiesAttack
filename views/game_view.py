@@ -1,3 +1,4 @@
+import math
 import arcade
 
 from entities.bullet_entity import BulletEntity
@@ -18,6 +19,11 @@ class GameView(arcade.View):
 
         # Устанавливаем цвет фона игрового экрана
         self.background_color = arcade.color.AERO_BLUE
+        self.game_view_width = 5000
+        self.game_view_height = 1080
+
+        self.camera = arcade.Camera2D()
+
         self.sprite_list = arcade.SpriteList()
 
         self.player = PlayerEntity()
@@ -41,6 +47,18 @@ class GameView(arcade.View):
     def setup(self):
         """ Настройка игры и инициализация переменных. """
 
+        footer_texture = arcade.load_texture(file_path="assets/footer/footer.png")
+
+        needed_footer_texture_value = math.ceil(self.game_view_width / footer_texture.width)
+
+        for width in range(1, needed_footer_texture_value + 1):
+            footer = arcade.Sprite(
+                path_or_texture=footer_texture,
+                center_x=(footer_texture.width * width) - (footer_texture.width / 2),
+                center_y=footer_texture.height // 2,
+            )
+            self.sprite_list.append(footer)
+
         self.sprite_list.append(self.player)
 
     def on_draw(self):
@@ -58,6 +76,7 @@ class GameView(arcade.View):
         self.sprite_list.draw()
         # Здесь вызывается отрисовка всех списков спрайтов,
         # которые должны отображаться на экране.
+        self.camera.use()
 
     def on_update(self, delta_time):
         """
@@ -73,6 +92,12 @@ class GameView(arcade.View):
 
         self.zombie_spawn_timer += delta_time
 
+        # блок кода отвечающий за следование камеры за игроком
+        self.camera.position = (self.player.center_x, 240)
+
+        self.player.check_world_boundaries(self.game_view_width)
+
+        # блок кода отвечающий за взаимодействие пули и зомби
         for bullet in self.bullet_list.copy():
             for zombie in self.zombie_list.copy():
                 if arcade.check_for_collision(zombie, bullet):
@@ -84,12 +109,14 @@ class GameView(arcade.View):
                     self.bullet_list.remove(bullet)
                     break
 
+        # блок кода отвечающий за время жизни пули
         for bullet in self.bullet_list.copy():
             bullet.moving_to_direction()
             if bullet.is_bullet_lifetime_expired(delta_time):
                 self.bullet_list.remove(bullet)
                 self.sprite_list.remove(bullet)
 
+        # блок кода отвечающий за взаимодействие зомби и игрока
         for zombie in self.zombie_list:
             if arcade.check_for_collision(zombie, self.player):
                 zombie.zombie_attack_player(self.player, delta_time)

@@ -23,7 +23,7 @@ class ZombieEntity(arcade.Sprite):
     @staticmethod
     def zombie_spawn() -> ZombieEntity:
         center_x = random.uniform(-500.0, 500.0)
-        center_y = 500.0
+        center_y = 192.0
         zombie_entity = ZombieEntity(center_x, center_y)
 
         return zombie_entity
