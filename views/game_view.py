@@ -1,6 +1,8 @@
 import math
 import arcade
 from arcade import XYWH
+
+from entities.builder_entity import BuilderEntity
 from entities.bullet_entity import BulletEntity
 from entities.player_entity import PlayerEntity
 from entities.zombie_entity import ZombieEntity
@@ -36,6 +38,7 @@ class GameView(arcade.View):
         self.zombie_spawn_timer = 0.0
         self.zombie_list: list[ZombieEntity] = []
         self.bullet_list: list[BulletEntity] = []
+        self.npc_builder_list: list[BuilderEntity] = []
 
         # Если в игре используются списки спрайтов,
         # их можно создать здесь и изначально присвоить None
@@ -148,6 +151,10 @@ class GameView(arcade.View):
                 self.bullet_list.remove(bullet)
                 self.sprite_list.remove(bullet)
 
+        # блок кода отвечающий за следование строителя за игроком
+        for builder in self.npc_builder_list:
+            builder.follow_the_player(self.player.center_x)
+
         # блок кода отвечающий за взаимодействие зомби и игрока
         for zombie in self.zombie_list:
             if arcade.check_for_collision(zombie, self.player):
@@ -155,11 +162,11 @@ class GameView(arcade.View):
             else:
                 zombie.move_zombie_toward_player(self.player)
 
-        if self.zombie_spawn_timer >= 10.0:
-            zombie_entity = ZombieEntity.zombie_spawn()
-            self.sprite_list.append(zombie_entity)
-            self.zombie_list.append(zombie_entity)
-            self.zombie_spawn_timer = 0.0
+        # if self.zombie_spawn_timer >= 10.0:
+        #     zombie_entity = ZombieEntity.zombie_spawn()
+        #     self.sprite_list.append(zombie_entity)
+        #     self.zombie_list.append(zombie_entity)
+        #     self.zombie_spawn_timer = 0.0
 
     def on_key_press(self, key, key_modifiers):
         """
@@ -182,6 +189,14 @@ class GameView(arcade.View):
             self.sprite_list.append(bullet)
             self.bullet_list.append(bullet)
 
+        if key == arcade.key.B:
+            builder = BuilderEntity(self.player.center_x, self.player.center_y)
+            self.sprite_list.append(builder)
+            self.npc_builder_list.append(builder)
+
+        if key == arcade.key.F:
+            for builder in self.npc_builder_list:
+                builder.toggle_follow_mode(self.player.center_x)
 
         pass
 
