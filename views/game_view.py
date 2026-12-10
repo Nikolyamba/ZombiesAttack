@@ -6,6 +6,7 @@ from entities.builder_entity import BuilderEntity
 from entities.bullet_entity import BulletEntity
 from entities.player_entity import PlayerEntity
 from entities.zombie_entity import ZombieEntity
+from points.wall_point_construction import WallPointConstruction
 
 
 class GameView(arcade.View):
@@ -36,9 +37,11 @@ class GameView(arcade.View):
         self.hud_zombie_values = None
 
         self.zombie_spawn_timer = 0.0
+
         self.zombie_list: list[ZombieEntity] = []
         self.bullet_list: list[BulletEntity] = []
         self.npc_builder_list: list[BuilderEntity] = []
+        self.wall_points_construction_list: list[WallPointConstruction] = []
 
         # Если в игре используются списки спрайтов,
         # их можно создать здесь и изначально присвоить None
@@ -73,6 +76,10 @@ class GameView(arcade.View):
         self.hud_zombie_values = arcade.load_texture(file_path="assets/hud/zombie_head.png")
 
         arcade.resources.load_kenney_fonts()
+
+        wall_point_construction = WallPointConstruction(center_x=3000, center_y=128)
+        self.sprite_list.append(wall_point_construction)
+        self.wall_points_construction_list.append(wall_point_construction)
 
     def on_draw(self):
         """
@@ -131,6 +138,13 @@ class GameView(arcade.View):
         self.camera.position = (self.player.center_x, 240)
 
         self.player.check_world_boundaries(self.game_view_width)
+
+        # ТОЧКИ НА КАРТЕ
+        # блок кода отвечающий за приближение игрока к точке постройки,
+        # а также за её анимацию
+        for wall_point_construction in self.wall_points_construction_list:
+            wall_point_construction.update_visibility(self.player.center_x)
+            wall_point_construction.update_point_animation(delta_time)
 
         # блок кода отвечающий за взаимодействие пули и зомби
         for bullet in self.bullet_list.copy():
