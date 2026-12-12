@@ -1,10 +1,10 @@
 import math
 import arcade
 from arcade import XYWH
-
-from entities.builder_entity import BuilderEntity
+from entities.builder_entity import BuilderEntity, BuilderStatus
 from entities.bullet_entity import BulletEntity
 from entities.player_entity import PlayerEntity
+from entities.wall_entity import WallEntity
 from entities.zombie_entity import ZombieEntity
 from points.wall_point_construction import WallPointConstruction
 
@@ -41,7 +41,8 @@ class GameView(arcade.View):
         self.zombie_list: list[ZombieEntity] = []
         self.bullet_list: list[BulletEntity] = []
         self.npc_builder_list: list[BuilderEntity] = []
-        self.wall_points_construction_list: list[WallPointConstruction] = []
+        self.points_construction_list: list[WallPointConstruction] = []
+        self.buildings_list: list[WallEntity] = []
 
         # Если в игре используются списки спрайтов,
         # их можно создать здесь и изначально присвоить None
@@ -79,7 +80,7 @@ class GameView(arcade.View):
 
         wall_point_construction = WallPointConstruction(center_x=3000, center_y=128)
         self.sprite_list.append(wall_point_construction)
-        self.wall_points_construction_list.append(wall_point_construction)
+        self.points_construction_list.append(wall_point_construction)
 
     def on_draw(self):
         """
@@ -142,9 +143,16 @@ class GameView(arcade.View):
         # ТОЧКИ НА КАРТЕ
         # блок кода отвечающий за приближение игрока к точке постройки,
         # а также за её анимацию
-        for wall_point_construction in self.wall_points_construction_list:
+        for wall_point_construction in self.points_construction_list:
             wall_point_construction.update_visibility(self.player.center_x)
             wall_point_construction.update_point_animation(delta_time)
+
+        # блок кода отвечающий за логику строителя
+        for builder in self.npc_builder_list:
+            is_built = builder.update_builder(self.player.center_x, delta_time)
+            if is_built:
+                self.buildings_list.append(is_built)
+                self.sprite_list.append(is_built)
 
         # блок кода отвечающий за взаимодействие пули и зомби
         for bullet in self.bullet_list.copy():
@@ -165,10 +173,6 @@ class GameView(arcade.View):
                 self.bullet_list.remove(bullet)
                 self.sprite_list.remove(bullet)
 
-        # блок кода отвечающий за следование строителя за игроком
-        for builder in self.npc_builder_list:
-            builder.follow_the_player(self.player.center_x)
-
         # блок кода отвечающий за взаимодействие зомби и игрока
         for zombie in self.zombie_list:
             if arcade.check_for_collision(zombie, self.player):
@@ -182,7 +186,7 @@ class GameView(arcade.View):
         #     self.zombie_list.append(zombie_entity)
         #     self.zombie_spawn_timer = 0.0
 
-    def on_key_press(self, key, key_modifiers):
+    def on_key_press(self, key, key_modifiers) -> None:
         """
         Вызывается при нажатии клавиши на клавиатуре.
 
@@ -210,9 +214,17 @@ class GameView(arcade.View):
 
         if key == arcade.key.F:
             for builder in self.npc_builder_list:
-                builder.toggle_follow_mode(self.player.center_x)
+                builder.start_following(self.player.center_x)
 
-        pass
+        if key == arcade.key.Y:
+            for construction_point in self.points_construction_list:
+                if construction_point.is_visible:
+                    for builder in self.npc_builder_list:
+                        if builder.status == BuilderStatus.FOLLOWING:
+                            builder.status = BuilderStatus.BUILDING
+                            builder.construction_point = construction_point
+                            construction_point.is_visible = False
+                            return
 
     def on_key_release(self, key, key_modifiers):
         """
