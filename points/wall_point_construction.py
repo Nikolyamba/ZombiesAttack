@@ -16,6 +16,8 @@ class WallPointConstruction(arcade.Sprite):
         self.max_height_showing = 100.0
         self.initial_y = 128.0
 
+        self.time_of_construction = 10.0
+
         self.min_scale = 0.1
         self.max_scale = 1.0
 
