@@ -1,7 +1,7 @@
-import arcade
+from entities.base_entity import BaseEntity
 
 
-class PlayerEntity(arcade.Sprite):
+class PlayerEntity(BaseEntity):
     def __init__(self):
         super().__init__(
             center_x = 100.0,
@@ -10,7 +10,6 @@ class PlayerEntity(arcade.Sprite):
         )
 
         self.movement_speed = 15.0
-        self.hp = 100.0
 
         # переменная отвечающее за направление, 1 -> вправо, -1 -> влево
         self.direction = 1

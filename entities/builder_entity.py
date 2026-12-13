@@ -1,5 +1,5 @@
 from enum import Enum
-import arcade
+from entities.base_entity import BaseEntity
 from entities.wall_entity import WallEntity
 
 
@@ -9,7 +9,7 @@ class BuilderStatus(Enum):
     BUILDING = "building"
 
 
-class BuilderEntity(arcade.Sprite):
+class BuilderEntity(BaseEntity):
     def __init__(self, center_x: float, center_y: float):
         super().__init__(
             center_x=center_x,
@@ -26,10 +26,12 @@ class BuilderEntity(arcade.Sprite):
 
         self.status = BuilderStatus.IDLE
 
+    # строитель начинает следовать зи игроком после нажатия клавиши F
     def start_following(self, player_center_x: float) -> None:
         if abs(player_center_x - self.center_x) <= self.distance_from_player:
             self.status = BuilderStatus.FOLLOWING
 
+    # постоянная функция, вызывается когда строитель следует за пользователем
     def _follow_the_player(self, player_center_x: float) -> None:
         if abs(player_center_x - self.center_x) <= self.distance_from_player - 100:
             self.change_x = 0.0
@@ -39,6 +41,7 @@ class BuilderEntity(arcade.Sprite):
             elif player_center_x < self.center_x:
                 self.change_x = -self.movement_speed
 
+    # функция постройки здания строителем
     def _build_construction(self, delta_time: float) -> None | WallEntity:
         if abs(self.center_x - self.construction_point.center_x) >= 15.0:
             if self.construction_point.center_x > self.center_x:
@@ -58,6 +61,7 @@ class BuilderEntity(arcade.Sprite):
                 self.building_time += delta_time
                 return None
 
+    # функция отвечающая за постоянное обновление действий строителя
     def update_builder(self, player_center_x: float, delta_time: float) -> None | WallEntity:
         if self.status == BuilderStatus.FOLLOWING:
             self._follow_the_player(player_center_x)
