@@ -1,7 +1,6 @@
 from __future__ import annotations
 import random
 from entities.base_entity import BaseEntity
-from entities.player_entity import PlayerEntity
 
 
 class ZombieEntity(BaseEntity):
@@ -17,31 +16,46 @@ class ZombieEntity(BaseEntity):
 
         self.attack = 10
         self.cooldown_attack = 3.0
-        self.attack_timer = 0.0
-        self.has_attacked = False
+        self.attack_timer = self.cooldown_attack
+        self.target: BaseEntity | None = None
+
+        self.is_destroying = False
 
     @staticmethod
     def zombie_spawn() -> ZombieEntity:
-        center_x = random.uniform(0.0, 5000.0)
+        # center_x = random.uniform(0.0, 5000.0)
+        center_x = 4500.0
         center_y = 192.0
         zombie_entity = ZombieEntity(center_x, center_y)
 
         return zombie_entity
 
-    def zombie_attack_entity(self, entity, delta_time: float) -> None:
+    def take_damage(self, damage: float) -> None:
+        super().take_damage(damage)
+
+        if self.hp <= 0.0:
+            self.is_destroying = True
+
+    def _zombie_attack_target(self) -> None:
         self.change_x = 0.0
 
-        if not self.has_attacked or self.attack_timer >= self.cooldown_attack:
+        if self.attack_timer >= self.cooldown_attack:
             self.attack_timer = 0.0
-            entity.hp -= self.attack
-            self.has_attacked = True
-        else:
-            self.attack_timer += delta_time
+            self.target.take_damage(self.attack)
 
-    def move_zombie_toward_player(self, player: PlayerEntity) -> None:
-        if player.center_x > self.center_x:
+    def _move_zombie_toward_player(self, entity: BaseEntity) -> None:
+        if entity.center_x > self.center_x:
             self.change_x = self.movement_speed
-        elif player.center_x < self.center_x:
+        elif entity.center_x < self.center_x:
             self.change_x = -self.movement_speed
         else:
             self.change_x = 0.0
+
+    def update_zombie(self, entity: BaseEntity, delta_time: float) -> None:
+        if not self.target:
+            self._move_zombie_toward_player(entity)
+
+        if self.target:
+            self._zombie_attack_target()
+
+        self.attack_timer += delta_time
