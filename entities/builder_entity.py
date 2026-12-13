@@ -1,6 +1,7 @@
 from enum import Enum
 from entities.base_entity import BaseEntity
 from entities.wall_entity import WallEntity
+from points.wall_point_construction import WallPointConstruction
 
 
 class BuilderStatus(Enum):
@@ -22,7 +23,7 @@ class BuilderEntity(BaseEntity):
         self.distance_from_player = 300.0
 
         self.building_time = 0.0
-        self.construction_point = None
+        self.construction_point: WallPointConstruction | None = None
 
         self.status = BuilderStatus.IDLE
 
@@ -52,7 +53,8 @@ class BuilderEntity(BaseEntity):
         else:
             self.change_x = 0.0
             if self.building_time >= self.construction_point.time_of_construction:
-                wall = WallEntity(self.construction_point.center_x, self.construction_point.center_y)
+                wall = WallEntity(self.construction_point.center_x, self.construction_point.initial_y)
+                wall.bottom = self.construction_point.initial_y
                 self.building_time = 0.0
                 self.status = BuilderStatus.FOLLOWING
                 self.construction_point = None
