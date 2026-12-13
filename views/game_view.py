@@ -2,7 +2,7 @@ import math
 import arcade
 from arcade import XYWH
 from entities.builder_entity import BuilderEntity, BuilderStatus
-from entities.bullet_entity import BulletEntity
+from entities.bullet import BulletEntity
 from entities.player_entity import PlayerEntity
 from entities.wall_entity import WallEntity
 from entities.zombie_entity import ZombieEntity
@@ -42,7 +42,7 @@ class GameView(arcade.View):
         self.bullet_list: list[BulletEntity] = []
         self.npc_builder_list: list[BuilderEntity] = []
         self.points_construction_list: list[WallPointConstruction] = []
-        self.buildings_list: list[WallEntity] = []
+        self.wall_list: list[WallEntity] = []
 
         # Если в игре используются списки спрайтов,
         # их можно создать здесь и изначально присвоить None
@@ -147,18 +147,24 @@ class GameView(arcade.View):
             wall_point_construction.update_visibility(self.player.center_x)
             wall_point_construction.update_point_animation(delta_time)
 
+        for wall in self.wall_list.copy():
+            if wall.is_destroying:
+                self.wall_list.remove(wall)
+                self.sprite_list.remove(wall)
+                continue
+
         # блок кода отвечающий за логику строителя
         for builder in self.npc_builder_list:
             is_built = builder.update_builder(self.player.center_x, delta_time)
             if is_built:
-                self.buildings_list.append(is_built)
+                self.wall_list.append(is_built)
                 self.sprite_list.append(is_built)
 
         # блок кода отвечающий за взаимодействие пули и зомби
         for bullet in self.bullet_list.copy():
             for zombie in self.zombie_list.copy():
                 if arcade.check_for_collision(zombie, bullet):
-                    zombie.zombie_lose_hp(bullet.damage)
+                    zombie.take_damage(bullet.damage)
                     if zombie.hp <= 0.0:
                         self.zombie_list.remove(zombie)
                         self.sprite_list.remove(zombie)
@@ -173,12 +179,26 @@ class GameView(arcade.View):
                 self.bullet_list.remove(bullet)
                 self.sprite_list.remove(bullet)
 
-        # блок кода отвечающий за взаимодействие зомби и игрока
-        for zombie in self.zombie_list:
+        # блок кода отвечающий за поведение зомби
+        for zombie in self.zombie_list.copy():
+            if zombie.is_destroying:
+                self.zombie_list.remove(zombie)
+                self.sprite_list.remove(zombie)
+                continue
+
+            zombie.target = None
+
             if arcade.check_for_collision(zombie, self.player):
-                zombie.zombie_attack_player(self.player, delta_time)
-            else:
-                zombie.move_zombie_toward_player(self.player)
+                zombie.target = self.player
+
+            if self.wall_list:
+                for wall in self.wall_list.copy():
+
+                    if arcade.check_for_collision(zombie, wall):
+                        zombie.target = wall
+                        break
+
+            zombie.update_zombie(self.player, delta_time)
 
         # if self.zombie_spawn_timer >= 10.0:
         #     zombie_entity = ZombieEntity.zombie_spawn()
@@ -225,6 +245,11 @@ class GameView(arcade.View):
                             builder.construction_point = construction_point
                             construction_point.is_visible = False
                             return
+
+        if key == arcade.key.Z:
+            zombie_entity = ZombieEntity.zombie_spawn()
+            self.sprite_list.append(zombie_entity)
+            self.zombie_list.append(zombie_entity)
 
     def on_key_release(self, key, key_modifiers):
         """
