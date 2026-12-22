@@ -186,17 +186,25 @@ class GameView(arcade.View):
                 self.sprite_list.remove(zombie)
                 continue
 
-            zombie.target = None
-
-            if arcade.check_for_collision(zombie, self.player):
-                zombie.target = self.player
+            zombie.target = self.player
 
             if self.wall_list:
+
+                nearest_wall = None
+
                 for wall in self.wall_list.copy():
 
-                    if arcade.check_for_collision(zombie, wall):
-                        zombie.target = wall
-                        break
+                    if (zombie.center_x > wall.center_x > self.player.center_x or
+                            zombie.center_x < wall.center_x < self.player.center_x):
+
+                        if not nearest_wall:
+                            nearest_wall = wall
+                        else:
+                            if abs(zombie.center_x - wall.center_x) < abs(zombie.center_x - nearest_wall.center_x):
+                                nearest_wall = wall
+
+                if nearest_wall:
+                    zombie.target = nearest_wall
 
             zombie.update_zombie(self.player, delta_time)
 

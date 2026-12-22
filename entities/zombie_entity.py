@@ -1,5 +1,8 @@
 from __future__ import annotations
 import random
+
+import arcade
+
 from entities.base_entity import BaseEntity
 
 
@@ -43,7 +46,7 @@ class ZombieEntity(BaseEntity):
             self.attack_timer = 0.0
             self.target.take_damage(self.attack)
 
-    def _move_zombie_toward_player(self, entity: BaseEntity) -> None:
+    def _move_zombie_toward_target(self, entity: BaseEntity) -> None:
         if entity.center_x > self.center_x:
             self.change_x = self.movement_speed
         elif entity.center_x < self.center_x:
@@ -53,9 +56,12 @@ class ZombieEntity(BaseEntity):
 
     def update_zombie(self, entity: BaseEntity, delta_time: float) -> None:
         if not self.target:
-            self._move_zombie_toward_player(entity)
+            self._move_zombie_toward_target(entity)
 
         if self.target:
-            self._zombie_attack_target()
+            if arcade.check_for_collision(self, self.target):
+                self._zombie_attack_target()
+            else:
+                self._move_zombie_toward_target(entity)
 
         self.attack_timer += delta_time
